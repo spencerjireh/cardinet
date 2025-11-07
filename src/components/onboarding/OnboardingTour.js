@@ -1,20 +1,30 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Shepherd from "shepherd.js";
 import { useAuth } from "@/components/auth/AuthContext";
+import TermsAndConditions from "./TermsAndConditions";
 
 const OnboardingTour = () => {
   const tourRef = useRef(null);
   const { user, loading } = useAuth();
+  const [showTerms, setShowTerms] = useState(false);
 
   useEffect(() => {
     // Don't start tour if still loading auth state
     if (loading) return;
 
+    // Check if user has already accepted the terms
+    const termsAccepted = localStorage.getItem("cardinet_terms_accepted");
+    if (termsAccepted === "true") {
+      return;
+    }
+
     // Check if user has already completed the onboarding
     const isCompleted = localStorage.getItem("cardinet_onboarding_completed");
     if (isCompleted === "true") {
+      // If tour is completed but terms not accepted, show terms directly
+      setShowTerms(true);
       return;
     }
 
@@ -48,9 +58,10 @@ const OnboardingTour = () => {
           {
             text: "Skip Tour",
             classes: "shepherd-button-secondary",
-            action() {
+            action: () => {
               localStorage.setItem("cardinet_onboarding_completed", "true");
-              return this.complete();
+              setShowTerms(true);
+              return tour.complete();
             }
           },
           {
@@ -74,9 +85,10 @@ const OnboardingTour = () => {
           {
             text: "Skip",
             classes: "shepherd-button-secondary",
-            action() {
+            action: () => {
               localStorage.setItem("cardinet_onboarding_completed", "true");
-              return this.complete();
+              setShowTerms(true);
+              return tour.complete();
             }
           },
           {
@@ -100,9 +112,10 @@ const OnboardingTour = () => {
           {
             text: "Skip",
             classes: "shepherd-button-secondary",
-            action() {
+            action: () => {
               localStorage.setItem("cardinet_onboarding_completed", "true");
-              return this.complete();
+              setShowTerms(true);
+              return tour.complete();
             }
           },
           {
@@ -126,9 +139,10 @@ const OnboardingTour = () => {
           {
             text: "Skip",
             classes: "shepherd-button-secondary",
-            action() {
+            action: () => {
               localStorage.setItem("cardinet_onboarding_completed", "true");
-              return this.complete();
+              setShowTerms(true);
+              return tour.complete();
             }
           },
           {
@@ -155,9 +169,10 @@ const OnboardingTour = () => {
         {
           text: "Skip",
           classes: "shepherd-button-secondary",
-          action() {
+          action: () => {
             localStorage.setItem("cardinet_onboarding_completed", "true");
-            return this.complete();
+            setShowTerms(true);
+            return tour.complete();
           }
         },
         {
@@ -171,7 +186,7 @@ const OnboardingTour = () => {
       id: "authentication"
     };
 
-    const finalStep = {
+const finalStep = {
       title: "Start Your Journey",
       text: user 
         ? "You're all set! Create posts, join groups, make friends, and become part of the Mapuan community. Welcome aboard!"
@@ -184,9 +199,10 @@ const OnboardingTour = () => {
         {
           text: "Finish Tour",
           classes: "shepherd-button-primary",
-          action() {
+          action: () => {
             localStorage.setItem("cardinet_onboarding_completed", "true");
-            return this.complete();
+            setShowTerms(true);
+            return tour.complete();
           }
         }
       ],
@@ -236,16 +252,44 @@ const OnboardingTour = () => {
 
     const timer = setTimeout(startTour, 100);
 
+    // Fallback: If tour doesn't start within 5 seconds, show terms
+    const fallbackTimer = setTimeout(() => {
+      if (!tourRef.current || !tourRef.current.isActive()) {
+        setShowTerms(true);
+      }
+    }, 5000);
+
     // Cleanup function
     return () => {
       clearTimeout(timer);
+      clearTimeout(fallbackTimer);
       if (tourRef.current) {
         tourRef.current.complete();
       }
     };
   }, [user, loading]);
 
-  return null; // This component doesn't render anything
+  // Separate effect to handle immediate terms display
+  useEffect(() => {
+    if (loading) return;
+    
+    const termsAccepted = localStorage.getItem("cardinet_terms_accepted");
+    const isCompleted = localStorage.getItem("cardinet_onboarding_completed");
+    
+    if (termsAccepted !== "true" && isCompleted === "true") {
+      setShowTerms(true);
+    }
+  }, [loading]);
+
+  const handleTermsAccept = () => {
+    setShowTerms(false);
+  };
+
+  return (
+    <>
+      {showTerms && <TermsAndConditions onAccept={handleTermsAccept} />}
+    </>
+  );
 };
 
 export default OnboardingTour;

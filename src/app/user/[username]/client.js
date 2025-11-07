@@ -12,7 +12,6 @@ import {
 } from "react-icons/fa";
 import { formatDate, formatRelativeTime } from "@/lib/utils";
 import Button from "@/components/ui/Button";
-import ProfileImageUpload from "@/components/user/ProfileImageUpload";
 import UserAvatar from "@/components/ui/UserAvatar";
 
 export default function UserProfileClient({ params }) {
@@ -30,6 +29,37 @@ export default function UserProfileClient({ params }) {
       try {
         setLoading(true);
 
+        // Check if logged in user data exists in local storage
+        const storedUser = localStorage.getItem("user");
+        let parsedUser = null;
+        if (storedUser) {
+          parsedUser = JSON.parse(storedUser);
+          setCurrentUser(parsedUser);
+
+          // If the URL username doesn't match current user's username
+          // but they might be trying to access their own profile with old username,
+          // redirect to current username
+          if (parsedUser.username !== username) {
+            // First check if this URL username exists at all
+            const checkResponse = await fetch(`/api/users/${username}`);
+            if (!checkResponse.ok) {
+              // User not found - they might be using old username
+              // Try to fetch with current user's username to verify
+              const currentUserResponse = await fetch(
+                `/api/users/${parsedUser.username}`
+              );
+              if (currentUserResponse.ok) {
+                const currentUserData = await currentUserResponse.json();
+                // If IDs match, redirect to current username
+                if (currentUserData.id === parsedUser.id) {
+                  window.location.href = `/user/${parsedUser.username}`;
+                  return;
+                }
+              }
+            }
+          }
+        }
+
         // Fetch profile user data
         const response = await fetch(`/api/users/${username}`);
 
@@ -40,18 +70,11 @@ export default function UserProfileClient({ params }) {
         const userData = await response.json();
         setUser(userData);
 
-        // Check if logged in user data exists in local storage
-        const storedUser = localStorage.getItem("user");
-        if (storedUser) {
-          const parsedUser = JSON.parse(storedUser);
-          setCurrentUser(parsedUser);
-
-          // Check if viewed user is a friend
-          if (userData.friends) {
-            setIsFriend(
-              userData.friends.some((friend) => friend.id === parsedUser.id)
-            );
-          }
+        // Check if viewed user is a friend
+        if (parsedUser && userData.friends) {
+          setIsFriend(
+            userData.friends.some((friend) => friend.id === parsedUser.id)
+          );
         }
       } catch (err) {
         console.error("Error fetching user data:", err);
@@ -129,7 +152,7 @@ export default function UserProfileClient({ params }) {
       <div className="bg-white rounded-md shadow-sm p-6 mb-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
-            <ProfileImageUpload username={username} />
+            <UserAvatar username={username} size={120} className="ml-2" />
             <div className="ml-4">
               <h1 className="text-2xl font-bold">{username}</h1>
               <div className="flex items-center text-gray-500 text-sm mt-1">
@@ -139,30 +162,40 @@ export default function UserProfileClient({ params }) {
             </div>
           </div>
 
-          {/* Friend Button (only shows if not viewing own profile) */}
-          {currentUser && currentUser.username !== username && (
-            <div>
-              {isFriend ? (
-                <Button
-                  variant="secondary"
-                  onClick={() => handleFriendAction("remove")}
-                  isLoading={isProcessingFriend}
-                  icon={<FaUserMinus />}
-                >
-                  Remove Friend
-                </Button>
-              ) : (
-                <Button
-                  variant="primary"
-                  onClick={() => handleFriendAction("add")}
-                  isLoading={isProcessingFriend}
-                  icon={<FaUserPlus />}
-                >
-                  Add Friend
-                </Button>
-              )}
-            </div>
-          )}
+          {/* Action Buttons */}
+          <div>
+            {/* Edit Profile Button (only shows if viewing own profile) */}
+            {currentUser && currentUser.username === username && (
+              <Button href={`/user/${currentUser.username}/edit`} icon={<FaUserPlus />}>
+                Edit Profile
+              </Button>
+            )}
+
+            {/* Friend Button (only shows if not viewing own profile) */}
+            {currentUser && currentUser.username !== username && (
+              <div>
+                {isFriend ? (
+                  <Button
+                    variant="secondary"
+                    onClick={() => handleFriendAction("remove")}
+                    isLoading={isProcessingFriend}
+                    icon={<FaUserMinus />}
+                  >
+                    Remove Friend
+                  </Button>
+                ) : (
+                  <Button
+                    variant="primary"
+                    onClick={() => handleFriendAction("add")}
+                    isLoading={isProcessingFriend}
+                    icon={<FaUserPlus />}
+                  >
+                    Add Friend
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

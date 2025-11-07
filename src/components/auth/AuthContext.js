@@ -97,6 +97,17 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const updateUser = (updatedUserData) => {
+    // Merge updated data with existing user data
+    const updatedUser = { ...user, ...updatedUserData };
+
+    // Update state
+    setUser(updatedUser);
+
+    // Update localStorage
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+  };
+
   // Create the context value object
   const value = {
     user,
@@ -104,6 +115,7 @@ export function AuthProvider({ children }) {
     login,
     register,
     logout,
+    updateUser,
     isAuthenticated: !!user,
   };
 

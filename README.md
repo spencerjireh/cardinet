@@ -167,12 +167,12 @@ The frontend is organized into feature-based components:
 
     CardiNet will be running at `http://localhost:3000`.
 
-### Docker Deployment (Optional)
+### Docker Deployment
 
-1.  **Build the Docker image:**
+1.  **Build the Docker image for production:**
 
     ```bash
-    docker build -t cardinet .
+    docker buildx build --platform linux/amd64 -t cardinet:latest --load .
     ```
 
 2.  **Run the Docker container:**
@@ -182,6 +182,12 @@ The frontend is organized into feature-based components:
     ```
 
     This will start the application in a Docker container, accessible at `http://localhost:3000`.
+
+3.  **For deployment to a registry:**
+
+    ```bash
+    docker buildx build --platform linux/amd64 -t cardinet:latest --push .
+    ```
 
 ## Development
 

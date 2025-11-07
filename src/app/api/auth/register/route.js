@@ -33,10 +33,10 @@ export async function POST(request) {
       );
     }
 
-    const { username, email, password } = body;
+    const { username, email, password, birthday, phoneNumber } = result.data;
 
     // Create user
-    const user = await createUser({ username, email, password });
+    const user = await createUser({ username, email, password, birthday, phoneNumber });
 
     return NextResponse.json(
       { message: "User registered successfully", user },

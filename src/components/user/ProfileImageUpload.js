@@ -102,9 +102,9 @@ export default function ProfileImageUpload({
   };
 
   return (
-    <div>
+    <div className="flex flex-col items-center pr-2">
       <div
-        className={`relative rounded-full overflow-hidden ${
+        className={`relative rounded-full overflow-hidden bg-blue-500 shrink-0 flex items-center justify-center ${
           isOwnProfile ? "cursor-pointer hover:opacity-90" : ""
         }`}
         onClick={handleImageClick}
@@ -141,11 +141,13 @@ export default function ProfileImageUpload({
         />
       )}
 
-      {error && <p className="text-red-500 text-sm mt-1">{error}</p>}
+      {error && (
+        <p className="text-red-500 text-sm mt-1 text-center">{error}</p>
+      )}
 
       {isOwnProfile && (
-        <p className="text-xs text-gray-500 mt-1">
-          Click to {imageExists ? "change" : "upload"} profile image
+        <p className="text-xs text-gray-500 mt-1 text-center">
+          Click to edit profile image
         </p>
       )}
     </div>

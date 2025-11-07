@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+
 import UserProfileClient from "./client";
 
 export async function generateMetadata({ params }) {
