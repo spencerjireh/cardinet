@@ -8,9 +8,13 @@ if [ -z "$DATABASE_URL" ]; then
     export DATABASE_URL="file:/app/prisma/data/cardinet.db"
 fi
 
-# First make sure the database structure exists
+# Make sure the database structure exists. Without --accept-data-loss this
+# refuses to start if the schema change would drop data, instead of dropping it.
 echo "Ensuring database structure exists..."
-npx prisma db push --accept-data-loss
+npx prisma db push --skip-generate || {
+    echo "Schema sync failed or would lose data. Refusing to start."
+    exit 1
+}
 
 # Run Prisma migrations
 echo "Running database migrations..."

@@ -19,21 +19,21 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@faker-js/faker": "^9.6.0",
-    "@prisma/client": "^6.4.1",
+    "@faker-js/faker": "^10.6.0",
+    "@prisma/client": "6.19.3",
     "@tailwindcss/postcss": "^4.0.12",
     "bcryptjs": "^3.0.2",
     "date-fns": "^4.1.0",
     "jsonwebtoken": "^9.0.2",
     "next": "15.5.29",
-    "prisma": "^6.4.1",
+    "prisma": "6.19.3",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "react-hook-form": "^7.54.2",
     "react-icons": "^5.5.0",
-    "sharp": "^0.33.5",
-    "shepherd.js": "^14.5.0",
-    "zod": "^3.24.2"
+    "sharp": "^0.35.6",
+    "shepherd.js": "^16.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "22.13.10",
@@ -41,8 +41,13 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^9.22.0",
     "eslint-config-next": "15.5.29",
-    "postcss": "^8.5.3",
+    "postcss": "^8.5.23",
     "tailwindcss": "^4.0.12",
     "typescript": "5.9.3"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "postcss": "$postcss",
+    "deepmerge-ts": "^8.0.0"
   }
 }
